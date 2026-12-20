@@ -1,0 +1,170 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Happy New Year</title>
+<meta name="claude:search" content="A New Year greeting page. Type a name and the page writes a personalised Happy New Year message with fireworks, confetti, twinkling stars and rising balloons over a midnight sky. Like an e-card or new year wishes generator.">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@1,9..144,700;1,9..144,900&family=DM+Sans:wght@400;600&display=swap" rel="stylesheet">
+<style>
+:root{--sky1:#070a24;--sky2:#2a1245;--gold:#ffd76a;--rose:#ff5d8f;--ice:#eaf2ff;--mint:#5ef2c8;
+box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+*,*::before,*::after{box-sizing:inherit}
+html{height:100%;scroll-padding-top:env(safe-area-inset-top,0px)}
+body{margin:0;height:100%;overflow:hidden;color:var(--ice);font-family:'DM Sans',system-ui,sans-serif;
+background:radial-gradient(120% 90% at 50% 110%,var(--sky2),var(--sky1) 65%) #070a24}
+canvas{position:fixed;inset:0;width:100%;height:100%}
+.screen{position:fixed;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:24px;
+transition:opacity .8s,visibility .8s}
+.hide{opacity:0;visibility:hidden;pointer-events:none}
+#intro h1{font:italic 900 clamp(2.4rem,9vw,5rem)/1 'Fraunces',serif;margin:0 0 .4em;color:var(--gold);text-shadow:0 0 30px #ffd76a66}
+#intro p{margin:0 0 1.6em;font-size:1.1rem;opacity:.85}
+form{display:flex;gap:10px;flex-wrap:wrap;justify-content:center;width:100%;max-width:480px}
+input{flex:1 1 220px;min-width:0;font:600 1.15rem 'DM Sans',sans-serif;padding:14px 18px;border-radius:14px;border:2px solid #ffffff33;background:#ffffff14;color:#fff;outline:none}
+input::placeholder{color:#ffffff88}
+input:focus-visible,button:focus-visible{outline:3px solid var(--mint);outline-offset:3px}
+button{font:700 1.05rem 'DM Sans',sans-serif;cursor:pointer;border:0;border-radius:14px;padding:14px 24px;color:#2a0f3a;background:linear-gradient(135deg,var(--gold),#ff9d6a);transition:transform .15s}
+button:active{transform:scale(.95)}
+#greet{pointer-events:none}
+#greet .btn-row{pointer-events:auto}
+.hny{font:italic 900 clamp(2.6rem,11vw,7.5rem)/1.02 'Fraunces',serif;margin:0;display:flex;flex-wrap:wrap;justify-content:center;column-gap:.28em}
+.word{display:inline-flex}
+.hny span.l{display:inline-block;opacity:0;color:var(--ice);transform:translateY(-120%) rotate(-25deg) scale(.4);
+animation:drop .9s cubic-bezier(.2,1.5,.4,1) forwards,glow 3s ease-in-out 1.6s infinite alternate;animation-delay:calc(var(--i)*.07s),calc(1.6s + var(--i)*.1s)}
+@keyframes drop{to{opacity:1;transform:none}}
+@keyframes glow{from{text-shadow:0 0 8px #ffffff33}to{text-shadow:0 0 28px var(--rose),0 0 6px #fff}}
+.name{font:italic 900 clamp(2.2rem,9vw,5.5rem)/1.1 'Fraunces',serif;margin:.25em 0 0;max-width:92vw;overflow-wrap:anywhere;
+background:linear-gradient(100deg,#ffb347,#fff3b0,#ff5d8f,#fff3b0,#ffb347);background-size:300% 100%;-webkit-background-clip:text;background-clip:text;color:transparent;
+opacity:0;animation:pop .9s 1.6s cubic-bezier(.2,1.6,.4,1) forwards,shine 4s linear 2s infinite}
+@keyframes pop{from{opacity:0;transform:scale(.3)}to{opacity:1;transform:none}}
+@keyframes shine{to{background-position:-300% 0}}
+.year{margin:.5em 0 0;font:600 clamp(1rem,3.5vw,1.6rem) 'DM Sans',sans-serif;letter-spacing:.3em;opacity:0;animation:pop .8s 2.2s forwards}
+.wish{max-width:34ch;margin:.9em 0 1.4em;font-size:clamp(1rem,2.6vw,1.25rem);line-height:1.5;opacity:0;animation:pop .8s 2.7s forwards}
+.btn-row{display:flex;gap:10px;flex-wrap:wrap;justify-content:center;opacity:0;animation:pop .8s 3.1s forwards}
+.btn-row button{background:#ffffff1c;color:#fff;border:1px solid #ffffff44}
+.balloon{position:fixed;bottom:-140px;width:56px;height:70px;border-radius:50% 50% 48% 48%;pointer-events:none;
+animation:rise linear forwards;opacity:.9}
+.balloon::after{content:"";position:absolute;left:50%;top:100%;width:1px;height:70px;background:#ffffff77}
+.balloon::before{content:"";position:absolute;left:14px;top:12px;width:12px;height:20px;border-radius:50%;background:#ffffff55;transform:rotate(25deg)}
+@keyframes rise{to{transform:translate(var(--dx),-130vh) rotate(var(--rot))}}
+@media (prefers-reduced-motion:reduce){.hny span.l,.name,.year,.wish,.btn-row{animation-duration:.01s;animation-delay:0s}.balloon{display:none}}
+</style>
+</head>
+<body>
+<canvas id="fx" aria-hidden="true"></canvas>
+
+<main id="intro" class="screen">
+  <h1>Happy New Year</h1>
+  <p>Type a name to send it a greeting.</p>
+  <form id="f">
+    <input id="n" maxlength="24" autocomplete="off" placeholder="Enter a name" aria-label="Name" required>
+    <button type="submit">Celebrate</button>
+  </form>
+</main>
+
+<main id="greet" class="screen hide" aria-live="polite">
+  <h2 class="hny" id="hny"></h2>
+  <p class="name" id="nm"></p>
+  <p class="year" id="yr"></p>
+  <p class="wish" id="ws"></p>
+</main>
+
+<script>
+(function(){
+var cv=document.getElementById('fx'),ctx=cv.getContext('2d'),W,H,dpr=Math.min(devicePixelRatio||1,2);
+var reduce=matchMedia('(prefers-reduced-motion:reduce)').matches;
+var stars=[],rockets=[],sparks=[],confetti=[],celebrating=false,autoT=0,confT=0;
+function size(){W=innerWidth;H=innerHeight;cv.width=W*dpr;cv.height=H*dpr;ctx.setTransform(dpr,0,0,dpr,0,0);
+ stars=[];var n=Math.round(W*H/5000);for(var i=0;i<n;i++)stars.push({x:Math.random()*W,y:Math.random()*H*.85,r:Math.random()*1.4+.3,p:Math.random()*6.28,s:Math.random()*2+.5});}
+addEventListener('resize',size);size();
+
+function rocket(x,ty){rockets.push({x:x==null?W*(.15+Math.random()*.7):x,y:H,ty:ty==null?H*(.12+Math.random()*.38):ty,vy:-(9+Math.random()*3),hue:Math.random()*360});}
+function boom(x,y,hue){
+ var n=reduce?30:80+Math.random()*40|0,mode=Math.random()<.3?'ring':'ball';
+ for(var i=0;i<n;i++){var a=Math.PI*2*i/n,sp=mode==='ring'?5:Math.random()*5+1;
+  sparks.push({x:x,y:y,vx:Math.cos(a)*sp,vy:Math.sin(a)*sp,a:1,h:hue+(Math.random()*40-20),d:.012+Math.random()*.012});}
+}
+function burst(){for(var i=0;i<140;i++)confetti.push({x:Math.random()*W,y:-20-Math.random()*H*.4,vx:Math.random()*2-1,vy:Math.random()*2+1.5,
+ w:Math.random()*8+5,h:Math.random()*5+3,r:Math.random()*6.28,vr:Math.random()*.2-.1,c:'hsl('+(Math.random()*360|0)+',90%,65%)',t:Math.random()*6.28});}
+
+var last=0;
+function frame(t){
+ var dt=Math.min((t-last)/16.7||1,3);last=t;
+ ctx.globalCompositeOperation='source-over';
+ ctx.clearRect(0,0,W,H);
+ for(var i=0;i<stars.length;i++){var s=stars[i];ctx.globalAlpha=.4+.6*Math.abs(Math.sin(t/1000*s.s+s.p));ctx.fillStyle='#fff';ctx.beginPath();ctx.arc(s.x,s.y,s.r,0,6.28);ctx.fill();}
+ ctx.globalAlpha=1;ctx.globalCompositeOperation='lighter';
+ for(i=rockets.length-1;i>=0;i--){var r=rockets[i];r.y+=r.vy*dt;r.vy*=.992;
+  ctx.fillStyle='hsl('+r.hue+',100%,80%)';ctx.beginPath();ctx.arc(r.x,r.y,2.2,0,6.28);ctx.fill();
+  for(var k=1;k<6;k++){ctx.globalAlpha=.5-k*.08;ctx.beginPath();ctx.arc(r.x,r.y+k*5,2-k*.25,0,6.28);ctx.fill();}ctx.globalAlpha=1;
+  if(r.y<=r.ty||r.vy>-2){boom(r.x,r.y,r.hue);rockets.splice(i,1);}}
+ for(i=sparks.length-1;i>=0;i--){var p=sparks[i];p.x+=p.vx*dt;p.y+=p.vy*dt;p.vx*=.97;p.vy=p.vy*.97+.06*dt;p.a-=p.d*dt;
+  if(p.a<=0){sparks.splice(i,1);continue;}
+  ctx.globalAlpha=p.a;ctx.fillStyle='hsl('+p.h+',100%,'+(55+p.a*25)+'%)';ctx.beginPath();ctx.arc(p.x,p.y,2.2*p.a+.6,0,6.28);ctx.fill();}
+ ctx.globalCompositeOperation='source-over';ctx.globalAlpha=1;
+ for(i=confetti.length-1;i>=0;i--){var c=confetti[i];c.t+=.05*dt;c.x+=(c.vx+Math.sin(c.t)*1.2)*dt;c.y+=c.vy*dt;c.r+=c.vr*dt;
+  if(c.y>H+20){confetti.splice(i,1);continue;}
+  ctx.save();ctx.translate(c.x,c.y);ctx.rotate(c.r);ctx.scale(1,Math.cos(c.t*2));ctx.fillStyle=c.c;ctx.fillRect(-c.w/2,-c.h/2,c.w,c.h);ctx.restore();}
+ if(celebrating){
+  if(t-autoT>(reduce?2500:900)){autoT=t;rocket();if(Math.random()<.4)setTimeout(rocket,200);}
+  if(t-confT>9000&&!reduce){confT=t;burst();}
+ }
+ requestAnimationFrame(frame);
+}
+requestAnimationFrame(frame);
+
+addEventListener('pointerdown',function(e){
+ if(!celebrating||e.target.closest('button'))return;
+ rocket(e.clientX,e.clientY);
+});
+
+function balloons(){
+ if(reduce)return;
+ var cols=['#ff5d8f','#ffd76a','#5ef2c8','#7aa7ff','#c58bff','#ff9d6a'];
+ for(var i=0;i<14;i++){(function(i){setTimeout(function(){
+  var b=document.createElement('div');b.className='balloon';
+  b.style.left=(Math.random()*92)+'vw';b.style.background=cols[i%cols.length];
+  b.style.setProperty('--dx',(Math.random()*120-60)+'px');b.style.setProperty('--rot',(Math.random()*30-15)+'deg');
+  var d=9+Math.random()*6;b.style.animationDuration=d+'s';
+  document.body.appendChild(b);setTimeout(function(){b.remove()},d*1000+200);
+ },i*350)})(i);}
+}
+
+var intro=document.getElementById('intro'),greet=document.getElementById('greet'),input=document.getElementById('n');
+var wishes=['May this year bring you joy, good health and plenty of reasons to smile.',
+ 'Here\u2019s to new beginnings, big dreams and the courage to chase them.',
+ 'Wishing you a year filled with love, laughter and wonderful surprises.'];
+var now=new Date(),year=now.getMonth()===11?now.getFullYear()+1:now.getFullYear();
+
+function word(text,start){var w=document.createElement('span');w.className='word';
+ for(var i=0;i<text.length;i++){var s=document.createElement('span');s.className='l';s.style.setProperty('--i',start+i);s.textContent=text[i];w.appendChild(s);}return w;}
+
+function show(name){
+ var h=document.getElementById('hny');h.textContent='';
+ h.setAttribute('aria-label','Happy New Year');
+ h.appendChild(word('Happy',0));h.appendChild(word('New',5));h.appendChild(word('Year',8));
+ document.getElementById('nm').textContent=name+'!';
+ document.getElementById('yr').textContent='WELCOME '+year;
+ document.getElementById('ws').textContent=wishes[Math.random()*wishes.length|0];
+ intro.classList.add('hide');
+ greet.classList.remove('hide');
+ celebrating=true;autoT=0;confT=performance.now();
+ burst();balloons();
+ for(var i=0;i<4;i++)setTimeout(rocket,i*350);
+}
+
+document.getElementById('f').addEventListener('submit',function(e){
+ e.preventDefault();var v=input.value.trim();if(!v)return;
+ // restart the CSS animations on every submit
+ var g=greet,p=g.parentNode,nx=g.nextSibling;p.removeChild(g);p.insertBefore(g,nx);
+ try{localStorage.setItem('hny-name',v);}catch(err){}
+ show(v);
+});
+var saved=null;
+try{saved=localStorage.getItem('hny-name');}catch(err){}
+if(saved){show(saved);}else{input.focus();}
+})();
+</script>
+</body>
+</html>
